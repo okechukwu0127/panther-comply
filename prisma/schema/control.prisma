@@ -1,0 +1,31 @@
+// prisma/schema/control.prisma
+
+//C. Internal Controls & Mapping (control.prisma)
+//This is your "Translation Layer." You define one control
+//(e.g., "MFA") and map it to multiple requirements.
+
+enum ControlCategory {
+  STRATEGIC
+  OPERATIONAL
+  TECHNICAL
+}
+
+model InternalControl {
+  id          String           @id @default(cuid())
+  refCode     String           @unique // e.g., "CTRL-SEC-01"
+  title       String
+  description String           @db.Text
+  category    ControlCategory
+  mappings    ControlMapping[]
+  tests       AutomatedTest[]
+}
+
+model ControlMapping {
+  id                String          @id @default(cuid())
+  requirementId     String
+  internalControlId String
+  requirement       Requirement     @relation(fields: [requirementId], references: [id])
+  internalControl   InternalControl @relation(fields: [internalControlId], references: [id])
+
+  @@unique([requirementId, internalControlId])
+}

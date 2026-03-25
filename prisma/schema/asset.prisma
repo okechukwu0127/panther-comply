@@ -1,0 +1,15 @@
+// prisma/schema/asset.prisma
+
+//D. Assets (asset.prisma)
+//These are the things you are auditing (AWS Buckets, GitHub Repos, Employees).
+
+model Asset {
+  id           String   @id @default(cuid())
+  externalId   String   @unique // The ARN from AWS or ID from Okta
+  name         String
+  type         String   // e.g., "S3_BUCKET", "USER", "REPO"
+  provider     String   // e.g., "AWS", "OKTA", "GITHUB"
+  metadata     Json     // Store raw API response here
+  lastScanned  DateTime @updatedAt
+  testResults  TestResult[]
+}

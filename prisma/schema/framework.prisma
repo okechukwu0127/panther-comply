@@ -1,0 +1,22 @@
+// prisma/schema/framework.prisma
+
+//Prisma doesn’t have a built‑in “FW‑01” auto‑ID.
+//I need a database sequence + a default expression.
+
+model Framework {
+  id           String        @id @default(dbgenerated("concat('FW-', lpad(nextval('framework_id_seq')::text, 2, '0'))"))
+  name         String        @unique // e.g., "NDPA", "ISO 27001", "SOC2"
+  version      String
+  requirements Requirement[]
+  createdAt    DateTime      @default(now())
+}
+
+model Requirement {
+  id           String           @id @default(cuid())
+  code         String           // e.g., "Section 39(1)(b)" or "A.8.24"
+  title        String
+  description  String           @db.Text
+  frameworkId  String
+  framework    Framework        @relation(fields: [frameworkId], references: [id])
+  mappings     ControlMapping[] // Links to your Internal Controls
+}

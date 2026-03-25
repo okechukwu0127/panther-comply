@@ -1,0 +1,30 @@
+// prisma/schema/evidence.prisma
+//E. Evidence & Automated Tests (evidence.prisma)
+//This connects your Integrations to your Controls.
+
+model AutomatedTest {
+  id                String          @id @default(cuid())
+  name              String
+  source            String          // e.g., "AWS_CONFIG", "OKTA_API"
+  internalControlId String
+  internalControl   InternalControl @relation(fields: [internalControlId], references: [id])
+  results           TestResult[]
+}
+
+model TestResult {
+  id              String        @id @default(cuid())
+  status          TestStatus
+  reason          String?
+  timestamp       DateTime      @default(now())
+  assetId         String
+  automatedTestId String
+  asset           Asset         @relation(fields: [assetId], references: [id])
+  test            AutomatedTest @relation(fields: [automatedTestId], references: [id])
+}
+
+enum TestStatus {
+  PASS
+  FAIL
+  WARNING
+  ERROR
+}
